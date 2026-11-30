@@ -160,6 +160,64 @@ module.exports = async function (fastify) {
     }
   );
 
+  // ==================================================
+  // GET ACTIVITY CALCULATION EXPLANATION
+  // ==================================================
+
+  fastify.get(
+    "/:scheduleId/activities/:activityId/explanation",
+    {
+      preHandler: [
+        requirePermission(
+          "projects.view"
+        )
+      ],
+
+      schema: {
+        tags: ["Scheduler Activities"],
+        summary: "Get activity CPM calculation explanation",
+        description:
+          "Returns read-only calculation evidence for the current " +
+          "saved schedule revision. Uses original saved evidence " +
+          "when available, or verified reconstructed evidence.",
+
+        params: {
+          type: "object",
+          required: [
+            "scheduleId",
+            "activityId"
+          ],
+          properties: {
+            scheduleId: {
+              type: "string",
+              format: "uuid"
+            },
+            activityId: {
+              type: "string",
+              format: "uuid"
+            }
+          }
+        }
+      }
+    },
+
+    async (request) => {
+
+      const tenantId =
+        request.user.tenantId;
+
+      const {
+        scheduleId,
+        activityId
+      } = request.params;
+
+      return scheduler.cpmReadOnly.getActivityExplanation(
+        tenantId,
+        scheduleId,
+        activityId
+      );
+    }
+  );
 
   // ==================================================
   // CREATE ACTIVITY
